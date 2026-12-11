@@ -9,7 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Optional `parameters` field in the `processing:expression` object to provide the values applied to the expression.
+- Expression format `ogcapi-processes`, and recommendation to employ profile URIs as `format`.
+- Relation type `has_provenance` to refer to a persistent provenance record of the processing execution.
+- Example combining `processing:expression` with `parameters` and [Application Extension](https://github.com/stac-extensions/application)
+  applied to *OGC API - Processes* and *Common Workflow Language (CWL)* example.
+
 ### Changed
+
+- Relation type `processing-execution` can refer to a persistent copy of the execution record.
 
 ### Deprecated
 

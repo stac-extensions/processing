@@ -93,6 +93,9 @@
         },
         "expression": {
           "description": "Any data type, depending on the format chosen."
+        },
+        "parameters": {
+          "description": "Values applied to the expression. Any data type, depending on the format chosen."
         }
       }
     },
