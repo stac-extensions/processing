@@ -133,6 +133,13 @@
       "title": "Job provenance"
     },
     {
+      "rel": "has_provenance",
+      "href": "https://example.com/ogcapi/jobs/00000000-0000-0000-0000-000000000000/prov?f=ttl",
+      "type": "text/turtle",
+      "profile": "https://www.w3.org/ns/prov",
+      "title": "Job provenance as RDF (Turtle)"
+    },
+    {
       "rel": "application",
       "href": "https://example.com/ogcapi/processes/threshold/package?f=json",
       "type": "application/cwl+json",
