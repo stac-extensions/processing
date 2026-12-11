@@ -164,14 +164,48 @@ This list is not exhaustive and can be extended with the processing level specif
 | ---------- | ------ | ----------- |
 | format     | string | **REQUIRED** The type of the expression that is specified in the `expression` property. |
 | expression | \*     | **REQUIRED** An expression compliant with the `format` specified. The expression can be any data type and depends on the `format` given, e.g. string or object. |
+| parameters | \*     | Values applied to the `expression` for the processing execution. The data type and structure depend on the `format` given, e.g. an object mapping names to values or an array of values. |
+
+#### Format
 
 Potential expression formats with examples:
 
-| Format      | Type   | Description | Example |
-| ----------- | ------ | ----------- | ------- |
-| `gdal-calc` | string | A [`gdal_calc.py`](https://gdal.org/programs/gdal_calc.html) expression based on numpy syntax. | `A*logical_or(A<=177,A>=185)` |
-| `openeo`    | object | [openEO process](https://openeo.org/documentation/1.0/developers/api/reference.html#section/Processes) | [Example](https://raw.githubusercontent.com/Open-EO/openeo-processes/1.2.0/normalized_difference.json) |
-| `rio-calc`  | string | A [rio-calc](https://rasterio.readthedocs.io/en/latest/topics/calc.html) (RasterIO) expression | `(b4-b1)/(b4+b1)` |
+| Format             | Type   | Description | Example |
+| ------------------ | ------ | ----------- | ------- |
+| `gdal-calc`        | string | A [`gdal_calc.py`](https://gdal.org/programs/gdal_calc.html) expression based on numpy syntax. | `A*logical_or(A<=177,A>=185)` |
+| `openeo`           | object | [openEO process](https://openeo.org/documentation/1.0/developers/api/reference.html#section/Processes) | [Example](https://raw.githubusercontent.com/Open-EO/openeo-processes/1.2.0/normalized_difference.json) |
+| `ogcapi-processes` | object | An [*OGC API - Processes*](https://docs.ogc.org/is/18-062r2/18-062r2.html#ogc_process_description) process description. It can also be identified by the profile URI indicated below. | [Example](https://schemas.opengis.net/ogcapi/processes/part1/1.0/examples/json/ProcessDescription.json) |
+| `rio-calc`         | string | A [rio-calc](https://rasterio.readthedocs.io/en/latest/topics/calc.html) (RasterIO) expression | `(b4-b1)/(b4+b1)` |
+
+> [!NOTE]
+> To ensure portability, `format` may employ a profile URI from a registered naming authority that explicitly
+> describes the represented `expression` without ambiguity.
+> For example, `https://www.opengis.net/def/profile/OGC/0/ogc-process-description` identifies an
+> *OGC API - Processes* process description.
+> A profile URI can be any identifier that resolves to a concept, ontology or schema, or a well-defined string in a
+> standard document.
+
+#### Parameters
+
+An `expression` might depend on variables that are required to perform the processing.
+Those variables are not part of the `expression` itself and must be provided separately.
+The `parameters` field provides them alongside the `expression`.
+
+The structure of `parameters` and how it applies to the `expression` is defined by the `format`.
+For example, an *OGC API - Processes* execution request could provide `{"inputs": {"threshold": 0.5}}`, while
+a `gdal-calc` format with the `expression` `(A - B) / (A + B)` could provide the variables
+`{"A": "red.tif", "B": "nir.tif"}` to bind each name of the calculation to a raster.
+
+The `parameters` field is intended for small values.
+Large or file-based inputs should be referenced by links instead:
+
+- `derived_from` for inputs that are STAC objects.
+- `application-input` for other inputs, such as a parameters file.
+  This relation type is defined by the [Application Extension](https://github.com/stac-extensions/application).
+
+File references can also be kept in `parameters` and repeated as links.
+See the [*OGC API - Processes* example](examples/item-ogcapi-processes.json) that combines `parameters`
+with the [Application Extension](https://github.com/stac-extensions/application).
 
 ## Relation types
 
@@ -182,8 +216,9 @@ The following types should be used as applicable `rel` types in the
 | --------------------- | --------------------------------------------------------------------------------- |
 | derived_from          | URL to a STAC Item that was used as input data in the creation of this Item.      |
 | source_for            | URL to a STAC Item that was derived from this Item (forward provenance, inverse of `derived_from`). |
+| has_provenance        | URL to a [W3C PROV](https://www.w3.org/TR/prov-overview/) provenance record of the processing execution, including its inputs, parameters and results. The relation follows [PROV-AQ](https://www.w3.org/TR/prov-aq/#resource-accessed-by-http). It can remain available as a persistent record even if the original execution is removed. |
 | processing-expression | A processing chain (or script) that describes how the data has been processed.    |
-| processing-execution  | URL to any resource representing the processing execution (e.g. OGC Process API). |
+| processing-execution  | URL to any resource representing the processing execution (e.g. *OGC API - Processes*). It can be a persistent copy of the execution record rather than the original (possibly removed) job. Multiple links can be provided and distinguished by `type`. |
 | processing-software   | URL to any resource that identifies the software and versions used for processing the data, e.g. a `Pipfile.lock` (Python) or `package-lock.json` (NodeJS). |
 | processing-validation | URL to any kind of validation that has been applied after processing, e.g. a validation report or a script used for validation. |
 
